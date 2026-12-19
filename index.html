@@ -137,9 +137,8 @@
     }
     .butterfly-el {
       position: fixed;
-      pointer-events: auto;
-      cursor: pointer;
-      z-index: 45;
+      pointer-events: none;
+      z-index: 15;
       will-change: transform;
       filter: drop-shadow(0 4px 8px rgba(201, 146, 14, 0.16));
     }
@@ -410,6 +409,14 @@
       overflow: hidden;
     }
 
+    .book-sheets-layer {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
     .book-sheet {
       position: absolute;
       top: 0;
@@ -423,6 +430,7 @@
       transition: transform 0.92s cubic-bezier(0.645, 0.045, 0.355, 1);
       will-change: transform;
       cursor: pointer;
+      pointer-events: auto;
     }
 
     .book-sheet.is-flipped {
@@ -537,18 +545,18 @@
     @media (max-width: 767px) {
       .book-hardcover {
         max-width: 440px;
-        padding: 9px 9px 13px;
+        padding: 8px 8px 12px;
         border-radius: 18px;
       }
       .book-ribbon {
-        left: 24px;
+        left: 22px;
         transform: none;
-        width: 22px;
-        height: 36px;
-        bottom: -18px;
+        width: 20px;
+        height: 32px;
+        bottom: -16px;
       }
       .book-spread {
-        height: 470px;
+        height: clamp(470px, 64dvh, 535px);
         border-radius: 12px;
       }
       .book-spread::before {
@@ -559,7 +567,7 @@
       }
       .book-spine-crease {
         left: 0;
-        width: 20px;
+        width: 18px;
         transform: none;
         border-radius: 12px 0 0 12px;
         background: linear-gradient(
@@ -573,34 +581,36 @@
         left: 0;
         width: 100%;
         transition:
-          transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1),
-          opacity 0.38s ease;
+          transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1),
+          opacity 0.28s ease;
       }
       .book-sheet.is-flipped {
-        transform: rotateY(-132deg);
+        transform: rotateY(-102deg);
         opacity: 0;
         pointer-events: none;
         transition:
-          transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1),
-          opacity 0.35s ease 0.26s;
+          transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1),
+          opacity 0.26s ease 0.22s;
       }
       .book-front {
         border-radius: 12px;
-        padding: 22px 20px;
+        padding: 16px 14px;
       }
       .book-back {
-        border-radius: 12px;
-        padding: 22px 20px;
+        display: none;
       }
     }
 
-    #bouquet-3d-stage {
-      touch-action: pan-y;
+    #bouquet-3d-stage,
+    #bouquet-webgl-canvas {
+      touch-action: none;
+      overscroll-behavior: contain;
       cursor: grab;
       -webkit-user-select: none;
       user-select: none;
     }
-    #bouquet-3d-stage:active {
+    #bouquet-3d-stage:active,
+    #bouquet-webgl-canvas:active {
       cursor: grabbing;
     }
 
@@ -643,10 +653,10 @@
 
   <audio id="bg-music" src="Marry Me.mp3" autoplay loop playsinline preload="auto"></audio>
 
-  <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-30" aria-hidden="true"></canvas>
+  <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></canvas>
+  <canvas id="burst-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[60]" aria-hidden="true"></canvas>
 
-  <div id="butterfly-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden" aria-hidden="true"></div>
-
+  <div id="butterfly-layer" class="fixed inset-0 pointer-events-none z-[55] overflow-hidden" aria-hidden="true"></div>
   <nav aria-label="Gift sections" class="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col gap-3">
     <a href="#bouquet-section" aria-label="3D Daisy Bouquet" class="w-3 h-3 rounded-full bg-cream border border-sunGold hover:bg-sunGold transition shadow-sm" title="3D Daisy Bouquet"></a>
     <a href="#letter-section" aria-label="A Little Message" class="w-3 h-3 rounded-full bg-cream border border-sunGold hover:bg-sunGold transition shadow-sm" title="A Little Message"></a>
@@ -715,7 +725,7 @@
 
         <div
           id="bouquet-3d-stage"
-          class="bouquet-entrance relative w-full max-w-[660px] h-[410px] sm:h-[510px] md:h-[560px] mx-auto rounded-3xl overflow-hidden"
+          class="bouquet-entrance relative w-full max-w-[660px] h-[min(54dvh,400px)] sm:h-[510px] md:h-[560px] mx-auto rounded-3xl overflow-hidden"
           style="--delay: 440ms;"
           aria-label="Interactive 3D white daisy bouquet wrapped in blue couture paper"
         >
@@ -763,7 +773,7 @@
     <section
       id="letter-section"
       aria-label="A Little Message – 10-Page Storybook"
-      class="relative py-16 sm:py-24 px-4 sm:px-6 bg-ivory/80 border-y border-sunshine/45 overflow-x-clip"
+      class="relative py-16 sm:py-24 px-3.5 sm:px-6 bg-ivory/60 border-y border-sunshine/45 overflow-x-clip"
     >
       <div class="max-w-4xl mx-auto">
         <div class="text-center mb-8 sm:mb-10">
@@ -829,19 +839,19 @@
                 </div>
               </div>
 
-              <div id="book-sheets-container" class="contents"></div>
+              <div id="book-sheets-container" class="book-sheets-layer"></div>
 
               <div class="book-spine-crease" aria-hidden="true"></div>
             </div>
           </div>
         </div>
 
-        <div class="scroll-reveal mt-9 sm:mt-10 flex flex-col items-center gap-4" style="--delay: 260ms;">
-          <div class="flex items-center justify-center gap-3 sm:gap-5 w-full max-w-md">
+        <div class="scroll-reveal mt-11 sm:mt-10 flex flex-col items-center gap-4" style="--delay: 260ms;">
+          <div class="flex items-center justify-center gap-2 sm:gap-5 w-full max-w-md">
             <button
               id="book-prev-btn"
               type="button"
-              class="book-nav-btn flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm"
+              class="book-nav-btn flex-1 sm:flex-none px-3 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap"
               aria-label="Previous page"
             >
               ← Previous
@@ -849,7 +859,7 @@
 
             <span
               id="book-page-indicator"
-              class="px-3.5 py-1.5 rounded-full bg-white/95 border border-sunshine/80 text-xs sm:text-sm font-semibold text-deepHoney shadow-sm whitespace-nowrap"
+              class="px-3 sm:px-3.5 py-1.5 rounded-full bg-white/95 border border-sunshine/80 text-xs sm:text-sm font-semibold text-deepHoney shadow-sm whitespace-nowrap"
               aria-live="polite"
             >
               Page 1 of 10
@@ -858,7 +868,7 @@
             <button
               id="book-next-btn"
               type="button"
-              class="book-nav-btn flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm"
+              class="book-nav-btn flex-1 sm:flex-none px-3 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap"
               aria-label="Next page"
             >
               Next Page →
@@ -878,7 +888,7 @@
     <section
       id="garden-section"
       aria-label="Animated Daisy Flower Garden"
-      class="relative pt-16 sm:pt-20 pb-0 overflow-hidden bg-pearl"
+      class="relative pt-16 sm:pt-20 pb-0 overflow-hidden bg-pearl/45"
     >
       <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center mb-6 sm:mb-8 relative z-10">
         <span
@@ -916,7 +926,7 @@
     <section
       id="finale-section"
       aria-label="Final Surprise"
-      class="relative pt-16 sm:pt-28 safe-bottom-pad px-4 sm:px-6 bg-cream/70 border-t border-sunshine/50 text-center overflow-hidden"
+      class="relative pt-16 sm:pt-28 safe-bottom-pad px-4 sm:px-6 bg-cream/55 border-t border-sunshine/50 text-center overflow-hidden"
     >
       <div class="absolute inset-0 luminous-halo pointer-events-none"></div>
 
@@ -1035,19 +1045,27 @@
 
       const ambientCanvas = document.getElementById('ambient-canvas');
       const aCtx = ambientCanvas ? ambientCanvas.getContext('2d') : null;
+      const burstCanvas = document.getElementById('burst-canvas');
+      const bCtx = burstCanvas ? burstCanvas.getContext('2d') : null;
       let aWidth = window.innerWidth;
       let aHeight = window.innerHeight;
       const ambientParticles = [];
       const burstParticles = [];
 
       function resizeAmbient() {
-        if (!ambientCanvas || !aCtx) return;
         const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
         aWidth = window.innerWidth;
         aHeight = window.innerHeight;
-        ambientCanvas.width = aWidth * dpr;
-        ambientCanvas.height = aHeight * dpr;
-        aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (ambientCanvas && aCtx) {
+          ambientCanvas.width = aWidth * dpr;
+          ambientCanvas.height = aHeight * dpr;
+          aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        if (burstCanvas && bCtx) {
+          burstCanvas.width = aWidth * dpr;
+          burstCanvas.height = aHeight * dpr;
+          bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
       }
       window.addEventListener('resize', resizeAmbient);
       resizeAmbient();
@@ -1184,35 +1202,41 @@
 
       function animateAmbient(now) {
         requestAnimationFrame(animateAmbient);
-        if (!aCtx || document.hidden) return;
+        if (document.hidden) return;
 
-        aCtx.clearRect(0, 0, aWidth, aHeight);
+        if (aCtx) {
+          aCtx.clearRect(0, 0, aWidth, aHeight);
 
-        if (!reducedMotion) {
-          for (let i = 0; i < ambientParticles.length; i++) {
-            const p = ambientParticles[i];
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(now * 0.0012 + p.phase) * p.swayAmp;
-            p.angle += p.vAngle;
+          if (!reducedMotion) {
+            for (let i = 0; i < ambientParticles.length; i++) {
+              const p = ambientParticles[i];
+              p.y += p.vy;
+              p.x += p.vx + Math.sin(now * 0.0012 + p.phase) * p.swayAmp;
+              p.angle += p.vAngle;
 
-            if (p.y > aHeight + 30) {
-              ambientParticles[i] = createAmbientParticle(true);
-              continue;
+              if (p.y > aHeight + 30) {
+                ambientParticles[i] = createAmbientParticle(true);
+                continue;
+              }
+              if (p.x < -30) p.x = aWidth + 25;
+              if (p.x > aWidth + 30) p.x = -25;
+
+              aCtx.save();
+              aCtx.globalAlpha = p.alpha;
+              aCtx.translate(p.x, p.y);
+              aCtx.rotate(p.angle);
+              if (p.type === 'daisy') drawMiniDaisy(aCtx, p.size, p.color);
+              else if (p.type === 'petal') drawPetalShape(aCtx, p.size, p.color);
+              else if (p.type === 'heart') drawHeartShape(aCtx, p.size);
+              else drawSparkleShape(aCtx, p.size, '#FFE066');
+              aCtx.restore();
             }
-            if (p.x < -30) p.x = aWidth + 25;
-            if (p.x > aWidth + 30) p.x = -25;
-
-            aCtx.save();
-            aCtx.globalAlpha = p.alpha;
-            aCtx.translate(p.x, p.y);
-            aCtx.rotate(p.angle);
-            if (p.type === 'daisy') drawMiniDaisy(aCtx, p.size, p.color);
-            else if (p.type === 'petal') drawPetalShape(aCtx, p.size, p.color);
-            else if (p.type === 'heart') drawHeartShape(aCtx, p.size);
-            else drawSparkleShape(aCtx, p.size, '#FFE066');
-            aCtx.restore();
           }
         }
+
+        const topCtx = bCtx || aCtx;
+        if (bCtx) bCtx.clearRect(0, 0, aWidth, aHeight);
+        if (!topCtx) return;
 
         for (let i = burstParticles.length - 1; i >= 0; i--) {
           const b = burstParticles[i];
@@ -1228,15 +1252,15 @@
             continue;
           }
 
-          aCtx.save();
-          aCtx.globalAlpha = Math.max(0, b.life);
-          aCtx.translate(b.x, b.y);
-          aCtx.rotate(b.angle);
-          if (b.type === 'daisy') drawMiniDaisy(aCtx, b.size, b.color);
-          else if (b.type === 'petal') drawPetalShape(aCtx, b.size, b.color);
-          else if (b.type === 'heart') drawHeartShape(aCtx, b.size);
-          else drawSparkleShape(aCtx, b.size, b.color);
-          aCtx.restore();
+          topCtx.save();
+          topCtx.globalAlpha = Math.max(0, b.life);
+          topCtx.translate(b.x, b.y);
+          topCtx.rotate(b.angle);
+          if (b.type === 'daisy') drawMiniDaisy(topCtx, b.size, b.color);
+          else if (b.type === 'petal') drawPetalShape(topCtx, b.size, b.color);
+          else if (b.type === 'heart') drawHeartShape(topCtx, b.size);
+          else drawSparkleShape(topCtx, b.size, b.color);
+          topCtx.restore();
         }
       }
 
@@ -1274,6 +1298,7 @@
 
           const bf = {
             el,
+            size,
             x: Math.random() * window.innerWidth,
             y: Math.random() * window.innerHeight,
             vx: (Math.random() - 0.5) * 1.4,
@@ -1283,25 +1308,33 @@
             hasTrail: i % 2 === 0,
             landedUntil: 0,
             lastTrail: 0,
+            lastScatter: 0,
           };
 
-          const scatter = (e) => {
-            e.stopPropagation();
+          butterflies.push(bf);
+        }
+      }
+
+      function scatterNearbyButterflies(clientX, clientY) {
+        const now = performance.now();
+        for (const bf of butterflies) {
+          if (now - bf.lastScatter < 450) continue;
+          const cx = bf.x + bf.size * 0.5;
+          const cy = bf.y + bf.size * 0.5;
+          if (Math.hypot(clientX - cx, clientY - cy) < 46) {
+            bf.lastScatter = now;
             bf.landedUntil = 0;
             const angle = Math.random() * Math.PI * 2;
             bf.vx = Math.cos(angle) * 4.5;
             bf.vy = Math.sin(angle) * 4.5 - 1.5;
             bf.targetX = Math.random() * window.innerWidth;
             bf.targetY = Math.random() * window.innerHeight * 0.7;
-            spawnBurst(bf.x + 15, bf.y + 15, 6, 'trail');
-          };
-          el.addEventListener('mouseenter', scatter);
-          el.addEventListener('touchstart', scatter, { passive: true });
-          el.addEventListener('click', scatter);
-
-          butterflies.push(bf);
+            spawnBurst(cx, cy, 6, 'trail');
+          }
         }
       }
+      window.addEventListener('pointerdown', (e) => scatterNearbyButterflies(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('mousemove', (e) => scatterNearbyButterflies(e.clientX, e.clientY), { passive: true });
 
       function animateButterflies(now) {
         if (!reducedMotion && !document.hidden) {
@@ -1459,12 +1492,12 @@
                 const rect = bookRevealEl.getBoundingClientRect();
                 spawnBurst(rect.left + rect.width * 0.5, rect.top + 80, 14, 'daisy');
                 if (revealFirstBookPageAnimation) {
-                  setTimeout(revealFirstBookPageAnimation, 240);
+                  setTimeout(revealFirstBookPageAnimation, 520);
                 }
                 obs.unobserve(bookRevealEl);
               }
             },
-            { threshold: 0.22 }
+            { threshold: 0.2 }
           );
           bookObserver.observe(bookRevealEl);
         }
@@ -1509,6 +1542,11 @@
 
         introOverlay.classList.add('opacity-0', 'pointer-events-none');
         mainContent.classList.remove('opacity-0');
+
+        if (butterflyLayer) {
+          butterflyLayer.classList.remove('z-[55]');
+          butterflyLayer.classList.add('z-[15]');
+        }
 
         requestAnimationFrame(() => {
           document.querySelectorAll('.bouquet-entrance').forEach((el) => {
@@ -2386,6 +2424,7 @@
         let targetRotX = 0.05;
         let currentRotX = 0.05;
         let isPointerDown = false;
+        let activePointerId = null;
         let activePointerType = 'mouse';
         let pointerMoved = false;
         let startX = 0;
@@ -2475,42 +2514,64 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
+          if (isPointerDown && activePointerId !== null && activePointerId !== e.pointerId) return;
           isPointerDown = true;
+          activePointerId = e.pointerId;
           activePointerType = e.pointerType || 'mouse';
           pointerMoved = false;
           startX = e.clientX;
           startY = e.clientY;
           prevX = e.clientX;
           prevY = e.clientY;
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (_) {
+          }
         });
 
+        canvas.addEventListener(
+          'touchmove',
+          (e) => {
+            if (e.touches.length === 1) {
+              e.preventDefault();
+            }
+          },
+          { passive: false }
+        );
+
         window.addEventListener('pointermove', (e) => {
-          if (!isPointerDown) return;
+          if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
           const dx = e.clientX - prevX;
           const dy = e.clientY - prevY;
-          const tapThreshold = activePointerType === 'touch' ? 12 : 4;
+          const tapThreshold = activePointerType === 'touch' ? 10 : 4;
           if (Math.hypot(e.clientX - startX, e.clientY - startY) > tapThreshold) {
             pointerMoved = true;
           }
-          const rotSpeedX = activePointerType === 'touch' ? 0.0105 : 0.0085;
-          targetRotY += dx * rotSpeedX;
-          if (activePointerType !== 'touch' || Math.abs(dx) > Math.abs(dy)) {
-            targetRotX = Math.max(-0.35, Math.min(0.65, targetRotX + dy * 0.0042));
-          }
+          const rotSpeedY = activePointerType === 'touch' ? 0.012 : 0.0085;
+          const rotSpeedX = activePointerType === 'touch' ? 0.0085 : 0.0055;
+          targetRotY += dx * rotSpeedY;
+          targetRotX = Math.max(-0.55, Math.min(0.95, targetRotX + dy * rotSpeedX));
           prevX = e.clientX;
           prevY = e.clientY;
         });
 
-        window.addEventListener('pointerup', (e) => {
-          if (isPointerDown && !pointerMoved) {
+        function finishCanvasPointer(e, shouldCheckTap) {
+          if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+          if (shouldCheckTap && !pointerMoved) {
             handleCanvasTap(e.clientX, e.clientY);
           }
+          try {
+            if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+              canvas.releasePointerCapture(e.pointerId);
+            }
+          } catch (_) {
+          }
           isPointerDown = false;
-        });
+          activePointerId = null;
+        }
 
-        window.addEventListener('pointercancel', () => {
-          isPointerDown = false;
-        });
+        window.addEventListener('pointerup', (e) => finishCanvasPointer(e, true));
+        window.addEventListener('pointercancel', (e) => finishCanvasPointer(e, false));
 
         function resize3D(immediate = false) {
           const w = container.clientWidth || 360;
@@ -2673,7 +2734,7 @@
       const LETTER_PAGES = [
         {
           roman: 'I',
-          heading: 'My Dearest Sunshine,',
+          heading: 'My Dearest Yajaira,',
           body: 'Like a field of daisies under the sunlight, I hope your days are always filled with happiness, warmth, and beautiful moments that make your heart feel light.',
           footnote: 'Turn the page softly ♡',
           backQuote: 'Every bright morning feels softer when I think of you.',
@@ -2695,7 +2756,7 @@
         {
           roman: 'IV',
           heading: 'The Little Things',
-          body: 'I adore the effortless way you brighten every ordinary moment the warmth in your smile, the softness in your voice, and the calm I feel whenever you are near.',
+          body: 'I adore the effortless way you brighten every ordinary moment — the warmth in your smile, the softness in your voice, and the calm I feel whenever you are near.',
           footnote: 'My favorite glow ♡',
           backQuote: 'The smallest moments with you become my favorite memories.',
         },
@@ -2709,7 +2770,7 @@
         {
           roman: 'VI',
           heading: 'White Butterflies',
-          body: 'Every time I notice something delicate and golden morning sun on a window, a drifting white petal, a fluttering butterfly my thoughts wander right back to you.',
+          body: 'Every time I notice something delicate and golden — morning sun on a window, a drifting white petal, a fluttering butterfly — my thoughts wander right back to you.',
           footnote: 'Carried on the breeze ♡',
           backQuote: 'Soft wings, warm skies, and thoughts of you.',
         },
@@ -2799,6 +2860,7 @@
         let activeWriteRunId = 0;
         let activeWriteTimer = null;
         let hasPlayedPage1Invite = false;
+        let lastSwipeTime = 0;
         const sheetEls = [];
         const dotEls = [];
 
@@ -2814,12 +2876,11 @@
           const isLast = idx === TOTAL_PAGES - 1;
 
           sheet.innerHTML = `
-            
             <div class="book-face book-front">
-              <div class="letter-paper-card w-full h-full rounded-xl border border-sunGold/45 p-5 sm:p-6 flex flex-col justify-between bg-white/75 relative overflow-visible">
+              <div class="letter-paper-card w-full h-full rounded-xl border border-sunGold/45 p-4 sm:p-6 flex flex-col justify-between bg-white/80 relative overflow-visible">
                 ${createWritingQuillSVG()}
 
-                <div class="letter-meta-item letter-header-meta flex items-center justify-between gap-2 border-b border-sunshine/60 pb-2.5">
+                <div class="letter-meta-item letter-header-meta flex items-center justify-between gap-2 border-b border-sunshine/60 pb-2">
                   <span class="font-sans uppercase tracking-[0.22em] text-[10px] sm:text-[11px] font-semibold text-warmGold">
                     Chapter ${page.roman}
                   </span>
@@ -2828,21 +2889,21 @@
                   </span>
                 </div>
 
-                <div class="my-auto py-3 space-y-3 sm:space-y-4">
+                <div class="my-auto py-2.5 sm:py-3 space-y-2.5 sm:space-y-4">
                   <h3 data-write-role="heading" class="font-script text-2xl sm:text-3xl md:text-[2.1rem] text-deepHoney leading-snug" aria-label="${page.heading.replace(/"/g, '&quot;')}">
                     ${wrapTextForWriting(page.heading)}
                   </h3>
-                  <p data-write-role="body" class="font-serif text-base sm:text-lg md:text-[1.22rem] leading-relaxed text-inkWarm" aria-label="${page.body.replace(/"/g, '&quot;')}">
+                  <p data-write-role="body" class="font-serif text-[1.02rem] sm:text-lg md:text-[1.22rem] leading-relaxed text-inkWarm" aria-label="${page.body.replace(/"/g, '&quot;')}">
                     ${wrapTextForWriting(page.body)}
                   </p>
                   ${
                     page.signature
-                      ? `<p data-write-role="signature" class="font-script text-2xl sm:text-3xl text-deepHoney text-right pt-2" aria-label="${page.signature.replace(/"/g, '&quot;')}">${wrapTextForWriting(page.signature)}</p>`
+                      ? `<p data-write-role="signature" class="font-script text-2xl sm:text-3xl text-deepHoney text-right pt-1.5" aria-label="${page.signature.replace(/"/g, '&quot;')}">${wrapTextForWriting(page.signature)}</p>`
                       : ''
                   }
                 </div>
 
-                <div class="letter-meta-item letter-footer-meta flex items-center justify-between pt-2.5 border-t border-sunshine/50">
+                <div class="letter-meta-item letter-footer-meta flex items-center justify-between pt-2 border-t border-sunshine/50">
                   <span class="font-serif italic text-xs sm:text-sm text-warmGold">
                     ${page.footnote}
                   </span>
@@ -2871,10 +2932,19 @@
 
           sheet.addEventListener('click', (e) => {
             if (isCascading) return;
+            if (performance.now() - lastSwipeTime < 350) return;
+
             if (sheet.classList.contains('is-flipped')) {
               goToPage(currentPage - 1, e.clientX, e.clientY);
             } else if (idx === currentPage) {
-              if (currentPage < TOTAL_PAGES - 1) {
+              const rect = sheet.getBoundingClientRect();
+              const tappedLeftEdge =
+                window.innerWidth < 768 &&
+                rect.width > 0 &&
+                e.clientX - rect.left < rect.width * 0.28;
+              if (tappedLeftEdge && currentPage > 0) {
+                goToPage(currentPage - 1, e.clientX, e.clientY);
+              } else if (currentPage < TOTAL_PAGES - 1) {
                 goToPage(currentPage + 1, e.clientX, e.clientY);
               } else {
                 goToPage(0, e.clientX, e.clientY);
@@ -2975,13 +3045,23 @@
 
           function positionQuillAtSpan(span) {
             if (!quill || !paperCard) return;
-            const cardRect = paperCard.getBoundingClientRect();
-            const spanRect = span.getBoundingClientRect();
-            if (!cardRect.width || !spanRect.height) return;
-            const tipX = spanRect.right - cardRect.left;
-            const tipY = spanRect.bottom - cardRect.top - 4;
-            quill.style.left = `${tipX}px`;
-            quill.style.top = `${tipY}px`;
+            let x = span.offsetLeft + span.offsetWidth;
+            let y = span.offsetTop + span.offsetHeight - 4;
+            let node = span.offsetParent;
+            while (node && node !== paperCard && paperCard.contains(node)) {
+              x += node.offsetLeft;
+              y += node.offsetTop;
+              node = node.offsetParent;
+            }
+            if (node !== paperCard) {
+              const cardRect = paperCard.getBoundingClientRect();
+              const spanRect = span.getBoundingClientRect();
+              if (!cardRect.width || !spanRect.height) return;
+              x = spanRect.right - cardRect.left;
+              y = spanRect.bottom - cardRect.top - 4;
+            }
+            quill.style.left = `${x}px`;
+            quill.style.top = `${y}px`;
           }
 
           function writeNextChar() {
@@ -3123,7 +3203,12 @@
           const rect = spread.getBoundingClientRect();
           const fx = typeof burstX === 'number' && burstX > 0 ? burstX : rect.left + rect.width * 0.5;
           const fy = typeof burstY === 'number' && burstY > 0 ? burstY : rect.top + rect.height * 0.45;
-          spawnBurst(fx, fy, currentPage === TOTAL_PAGES - 1 ? 18 : 6, currentPage === TOTAL_PAGES - 1 ? 'wish' : 'trail');
+          spawnBurst(
+            fx,
+            fy,
+            currentPage === TOTAL_PAGES - 1 ? 18 : 6,
+            currentPage === TOTAL_PAGES - 1 ? 'wish' : 'trail'
+          );
           if (currentPage === TOTAL_PAGES - 1) {
             showLoveWhisper(rect.left + rect.width / 2, rect.top + 36, 'Forever yours ♡');
           }
@@ -3164,6 +3249,7 @@
             const dx = e.changedTouches[0].clientX - swipeStartX;
             const dy = e.changedTouches[0].clientY - swipeStartY;
             if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              lastSwipeTime = performance.now();
               if (dx < 0 && currentPage < TOTAL_PAGES - 1) {
                 goToPage(currentPage + 1, e.changedTouches[0].clientX, e.changedTouches[0].clientY);
               } else if (dx > 0 && currentPage > 0) {
@@ -3189,7 +3275,7 @@
       }
 
       const gardenCanvas = document.getElementById('garden-canvas');
-      const gCtx = gardenCanvas.getContext('2d');
+      const gCtx = gardenCanvas ? gardenCanvas.getContext('2d') : null;
       let gWidth = 0;
       let gHeight = 0;
       let breezeTarget = 0;
@@ -3197,6 +3283,7 @@
       const gardenDaisies = [];
 
       function resizeGarden() {
+        if (!gardenCanvas || !gCtx) return;
         const rect = gardenCanvas.parentElement.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
         const prevW = gWidth;
@@ -3230,7 +3317,8 @@
           petals: 10 + Math.floor(Math.random() * 5),
           color: GARDEN_PETALS[Math.floor(Math.random() * GARDEN_PETALS.length)],
         });
-        document.getElementById('garden-count').textContent = String(gardenDaisies.length);
+        const countEl = document.getElementById('garden-count');
+        if (countEl) countEl.textContent = String(gardenDaisies.length);
       }
 
       const initialMeadowCount = window.innerWidth < 640 ? 16 : 24;
@@ -3250,45 +3338,46 @@
         });
       };
 
-      gardenCanvas.addEventListener('click', (e) => {
-        if (!state.gardenSprouted) sproutGardenMeadow();
-        const rect = gardenCanvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const targetH = Math.max(65, Math.min(gHeight - 40, gHeight - y));
-        plantGardenDaisy(x, targetH, false, true);
-        spawnBurst(e.clientX, e.clientY, 10, 'daisy');
-      });
+      if (gardenCanvas) {
+        gardenCanvas.addEventListener('click', (e) => {
+          if (!state.gardenSprouted) sproutGardenMeadow();
+          const rect = gardenCanvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const targetH = Math.max(65, Math.min(gHeight - 40, gHeight - y));
+          plantGardenDaisy(x, targetH, false, true);
+          spawnBurst(e.clientX, e.clientY, 10, 'daisy');
+        });
 
-      gardenCanvas.addEventListener('mousemove', (e) => {
-        const rect = gardenCanvas.getBoundingClientRect();
-        breezeTarget = ((e.clientX - rect.left) / rect.width - 0.5) * 38;
-      });
-      gardenCanvas.addEventListener('mouseleave', () => {
-        breezeTarget = 0;
-      });
-      gardenCanvas.addEventListener(
-        'touchmove',
-        (e) => {
-          if (e.touches.length > 0) {
-            const rect = gardenCanvas.getBoundingClientRect();
-            breezeTarget = ((e.touches[0].clientX - rect.left) / rect.width - 0.5) * 38;
-          }
-        },
-        { passive: true }
-      );
-      gardenCanvas.addEventListener('touchend', () => {
-        breezeTarget = 0;
-      });
-      gardenCanvas.addEventListener('touchcancel', () => {
-        breezeTarget = 0;
-      });
+        gardenCanvas.addEventListener('mousemove', (e) => {
+          const rect = gardenCanvas.getBoundingClientRect();
+          breezeTarget = ((e.clientX - rect.left) / rect.width - 0.5) * 38;
+        });
+        gardenCanvas.addEventListener('mouseleave', () => {
+          breezeTarget = 0;
+        });
+        gardenCanvas.addEventListener(
+          'touchmove',
+          (e) => {
+            if (e.touches.length > 0) {
+              const rect = gardenCanvas.getBoundingClientRect();
+              breezeTarget = ((e.touches[0].clientX - rect.left) / rect.width - 0.5) * 38;
+            }
+          },
+          { passive: true }
+        );
+        gardenCanvas.addEventListener('touchend', () => {
+          breezeTarget = 0;
+        });
+        gardenCanvas.addEventListener('touchcancel', () => {
+          breezeTarget = 0;
+        });
+      }
 
       function animateGarden(now) {
-        if (document.hidden) {
-          requestAnimationFrame(animateGarden);
-          return;
-        }
+        requestAnimationFrame(animateGarden);
+        if (!gCtx || document.hidden) return;
+
         gCtx.clearRect(0, 0, gWidth, gHeight);
 
         gCtx.fillStyle = '#FFF9E6';
@@ -3358,25 +3447,26 @@
 
           gCtx.restore();
         }
-
-        requestAnimationFrame(animateGarden);
       }
 
-      document.getElementById('release-wish-btn').addEventListener('click', () => {
-        const cx = window.innerWidth / 2;
-        const cy = window.innerHeight / 2;
-        spawnBurst(cx, cy, 50, 'wish');
-        setTimeout(() => spawnBurst(cx - 130, cy - 40, 28, 'wish'), 240);
-        setTimeout(() => spawnBurst(cx + 130, cy - 40, 28, 'wish'), 480);
+      const releaseWishBtn = document.getElementById('release-wish-btn');
+      if (releaseWishBtn) {
+        releaseWishBtn.addEventListener('click', () => {
+          const cx = window.innerWidth / 2;
+          const cy = window.innerHeight / 2;
+          spawnBurst(cx, cy, 50, 'wish');
+          setTimeout(() => spawnBurst(cx - 130, cy - 40, 28, 'wish'), 240);
+          setTimeout(() => spawnBurst(cx + 130, cy - 40, 28, 'wish'), 480);
 
-        butterflies.forEach((bf) => {
-          bf.landedUntil = 0;
-          bf.vy = -2.8 - Math.random() * 2;
-          bf.vx = (Math.random() - 0.5) * 4;
+          butterflies.forEach((bf) => {
+            bf.landedUntil = 0;
+            bf.vy = -2.8 - Math.random() * 2;
+            bf.vx = (Math.random() - 0.5) * 4;
+          });
+
+          showLoveWhisper(cx, cy - 30, 'May all your wishes bloom ♡');
         });
-
-        showLoveWhisper(cx, cy - 30, 'May all your wishes bloom ♡');
-      });
+      }
 
       window.onload = () => {
         window.scrollTo(0, 0);
